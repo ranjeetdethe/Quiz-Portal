@@ -81,14 +81,14 @@ let baseQuestions=[
  {q:"ID selector symbol?",o:[".","#","*"],a:1,t:180}
 ];
 
-// Shuffle questions
+
 let questions=baseQuestions.sort(()=>0.5-Math.random());
 
 let index=0,score=0,attempt=1;
 let totalTime=600,qTime=0;
 let answers=[];
 
-/* Load Question */
+
 function loadQuestion(){
  qTime=questions[index].t;
  $("#qtime").text(qTime);
@@ -106,7 +106,7 @@ function loadQuestion(){
 }
 loadQuestion();
 
-/* Timer */
+
 let timer=setInterval(()=>{
  totalTime--; qTime--;
  $("#time").text(totalTime); $("#qtime").text(qTime);
@@ -125,7 +125,7 @@ function autoNext(){
 
 $("#nextBtn").click(autoNext);
 
-/* Finish */
+
 function finishQuiz(){
  clearInterval(timer);
  $("#quiz").hide(); $(".timer,.progress").hide();
@@ -133,7 +133,7 @@ function finishQuiz(){
  $("#attempt").text(attempt++);
  $(".result").show();
 
- // Review answers
+ 
  $("#review").html("");
  questions.forEach((q,i)=>{
    let user=answers[i];
@@ -149,3 +149,4 @@ function finishQuiz(){
 </script>
 </body>
 </html>
+
