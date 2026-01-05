@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Advanced Quiz Portal</title>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0f172a;
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+.quiz-box{
+  background:#020617;
+  width:520px;
+  max-width:95%;
+  max-height:95vh;
+  padding:25px;
+  border-radius:16px;
+  box-shadow:0 0 25px #38bdf8;
+}
+h2{text-align:center}
+.timer{text-align:right;color:#facc15}
+.progress{height:18px;background:#334155;border-radius:10px;overflow:hidden;margin:10px 0}
+.bar{height:100%;background:#38bdf8;width:0%}
+.options{max-height:260px;overflow-y:auto}
+.options label{
+  display:block;
+  background:#1e293b;
+  padding:10px;
+  border-radius:8px;
+  margin:8px 0;
+  cursor:pointer;
+}
+button{width:100%;padding:12px;background:#38bdf8;border:none;border-radius:10px;font-weight:bold;margin-top:10px}
+.result{display:none}
+.correct{background:#22c55e!important}
+.wrong{background:#ef4444!important}
+.review{margin-top:10px;font-size:14px}
+</style>
+</head>
+
+<body>
+
+<div class="quiz-box">
+<h2>Advanced Online Quiz</h2>
+
+<div class="timer">
+Attempts: <span id="attempt">1</span> |
+Total Time: <span id="time">600</span>s |
+Q Time: <span id="qtime">0</span>s
+</div>
+
+<div class="progress"><div class="bar"></div></div>
+
+<div id="quiz">
+ <div id="question" class="question"></div>
+ <div id="options" class="options"></div>
+ <button id="nextBtn">Next</button>
+</div>
+
+<div class="result">
+ <h2>Result</h2>
+ <h1 id="score"></h1>
+ <div id="review" class="review"></div>
+</div>
+</div>
+
+<script>
+let baseQuestions=[
+ {q:"HTML stands for?",o:["Hyper Text Markup Language","High Text Machine Language","Hyperlinks Text"],a:0,t:60},
+ {q:"Which tag creates a hyperlink?",o:["<link>","<a>","<href>"],a:1,t:90},
+ {q:"CSS is used for?",o:["Design","Logic","Database"],a:0,t:120},
+ {q:"jQuery is a?",o:["Framework","Library","Language"],a:1,t:150},
+ {q:"ID selector symbol?",o:[".","#","*"],a:1,t:180}
+];
+
+// Shuffle questions
+let questions=baseQuestions.sort(()=>0.5-Math.random());
+
+let index=0,score=0,attempt=1;
+let totalTime=600,qTime=0;
+let answers=[];
+
+/* Load Question */
+function loadQuestion(){
+ qTime=questions[index].t;
+ $("#qtime").text(qTime);
+ $("#question").text((index+1)+". "+questions[index].q);
+ $("#options").html("");
+ questions[index].o.forEach((opt,i)=>{
+   $("#options").append(
+     $('<label>').append(
+       $('<input>',{type:'radio',name:'opt',value:i}),
+       document.createTextNode(" "+opt)
+     )
+   );
+ });
+ $(".bar").css("width",(index/questions.length)*100+"%");
+}
+loadQuestion();
+
+/* Timer */
+let timer=setInterval(()=>{
+ totalTime--; qTime--;
+ $("#time").text(totalTime); $("#qtime").text(qTime);
+ if(qTime<=0) autoNext();
+ if(totalTime<=0) finishQuiz();
+},1000);
+
+function autoNext(){
+ let ans=$("input[name='opt']:checked").val();
+ answers.push(ans);
+ if(ans==questions[index].a) score++;
+ index++;
+ if(index<questions.length) loadQuestion();
+ else finishQuiz();
+}
+
+$("#nextBtn").click(autoNext);
+
+/* Finish */
+function finishQuiz(){
+ clearInterval(timer);
+ $("#quiz").hide(); $(".timer,.progress").hide();
+ $("#score").text(score+" / "+questions.length);
+ $("#attempt").text(attempt++);
+ $(".result").show();
+
+ // Review answers
+ $("#review").html("");
+ questions.forEach((q,i)=>{
+   let user=answers[i];
+   let correct=q.o[q.a];
+   let uans = user!=null ? q.o[user] : "Not Attempted";
+   $("#review").append(`
+     <p><b>Q${i+1}:</b> ${q.q}<br>
+     Your Answer: <span style="color:#f87171">${uans}</span><br>
+     Correct: <span style="color:#22c55e">${correct}</span></p><hr>
+   `);
+ });
+}
+</script>
+</body>
+</html>
